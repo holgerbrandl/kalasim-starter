@@ -1,36 +1,100 @@
 # Requirements
 
-<!-- Replace the hints. Keep it short: half a page is enough to start with. -->
+Describe your process in eight steps. No programming or simulation knowledge is needed, and rough answers are fine to begin with.
 
-## Purpose
+Each step shows the answer for the example in this repository, an ATM. Replace `TODO` with your own answer, or let Claude interview you:
 
-_Which decision does the model have to support, who makes it, and how often?_
+```text
+Go through REQUIREMENTS.md with me, one step at a time.
+```
 
-## Process
+## 1. Purpose: what do you want to decide?
 
-_What happens, step by step? Include quantities, capacities, durations and exceptions._
+Name one decision, who makes it, and how often. A model that has to answer everything answers nothing.
 
-## Objective
+> **Example:** The branch manager has to decide once a year how many ATMs to install.
 
-_What is better? State it in numbers, such as cost, waiting time or throughput._
+**Your answer:** TODO
 
-## Constraints
+## 2. Process: what happens, from start to end?
 
-_What must not happen, or cannot be changed?_
+List the steps in the order in which they happen. Say where the process starts and ends, and what you leave out on purpose. Do not forget the exceptions, such as breaks, breakdowns or rework.
 
-## Acceptance
+> **Example:**
+> 1. A customer arrives at the branch.
+> 2. The customer waits until an ATM is free, first come, first served.
+> 3. The customer withdraws money, and leaves.
+>
+> Left out: customers who give up waiting, and ATMs that run out of cash.
 
-_How will you check the result? Each criterion becomes a test._
+**Your answer:** TODO
 
-- Nothing gets lost: everything that arrives is either finished, in progress or waiting.
+## 3. Entities: who or what moves through the process?
+
+Orders, patients, parcels, trucks, machines that need repair. Mention the differences that matter, such as urgent and normal orders.
+
+> **Example:** Customers. All of them are treated the same.
+
+**Your answer:** TODO
+
+## 4. Resources: what do they have to wait for?
+
+People, machines, rooms, vehicles, storage space. How many are there, when are they available, and who comes first if several are waiting?
+
+> **Example:** One ATM, available all day. First come, first served.
+
+**Your answer:** TODO
+
+## 5. Decision variables: what can you change?
+
+These are the levers you control, with the options worth comparing. Everything else is given.
+
+> **Example:** The number of ATMs: 1, 2 or 3.
+
+| Decision variable | Today | Options |
+| --- | --- | --- |
+| TODO | | |
+
+## 6. Numbers: how much, how long, how often?
+
+Give typical values, and how much they vary. Say where a number comes from: measured, estimated, or unknown.
+
+> **Example:** On average, a customer arrives every 10 minutes, at random (measured). A withdrawal takes 6 minutes on average, sometimes much longer (estimated).
+
+| Number | Typical value | Variation | Source |
+| --- | --- | --- | --- |
+| TODO | | | |
+
+## 7. Objective: what is a good result?
+
+Name one to three measures, and the target or the cost of each. If they conflict, say which one matters more.
+
+> **Example:** Customers wait for less than 5 minutes on average, with as few ATMs as possible.
+
+**Your answer:** TODO
+
+## 8. Checks: how will you notice that the model is wrong?
+
+What do you already know about the process that the model has to reproduce? Each check becomes an automated test.
+
+> **Example:**
+> - No customer gets lost: everyone is waiting, being served, or done.
+> - With one ATM, customers wait for 9 minutes on average, as known from queueing theory.
+> - A second ATM reduces the wait.
+
+**Your answer:** TODO
+
+---
+
+# Filled in by Claude, confirmed by you
 
 ## Assumptions
 
-_Filled in by the agent, and confirmed by you._
+Everything the model needs, but you did not say.
 
 | Assumption | Value | Confirmed |
 | --- | --- | --- |
 
 ## Open questions
 
-_What is not known yet, and who could answer it?_
+What is not known yet, and who could answer it?

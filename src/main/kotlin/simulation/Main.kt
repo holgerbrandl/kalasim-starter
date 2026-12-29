@@ -1,13 +1,17 @@
 package simulation
 
-import kotlin.time.DurationUnit
+import org.kalasim.enableComponentLogger
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 
 fun main() {
-    val seeds = 1..100
+    println("What happens in the first 30 minutes?")
+    AtmQueue().apply { enableComponentLogger() }.run(30.minutes)
 
-    println("Mean wait per number of clerks, for ${seeds.count()} simulated days")
-    for (clerks in 2..4) {
-        val waits = seeds.map { simulate(DeskConfig(clerks = clerks), it).meanWait.toDouble(DurationUnit.MINUTES) }
-        println("$clerks clerks: ${"%.1f".format(waits.average())} min")
+    println("\nHow many ATMs do we need, so that customers wait for less than 5 minutes?")
+    for (atms in 1..3) {
+        val simulation = AtmQueue(AtmConfig(atms = atms))
+        simulation.run(1000.days)
+        println("$atms ATM(s): customers wait for %.1f minutes on average".format(simulation.meanWait))
     }
 }
