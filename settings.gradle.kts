@@ -1,0 +1,6 @@
+plugins {
+    // Downloads the JDK of the toolchain if it is not installed
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "kalasim-starter"
