@@ -2,14 +2,14 @@
 
 Build a simulation model of your process together with an AI agent. You describe the process, and the agent builds, runs and checks the model with [kalasim](https://www.kalasim.org).
 
-This repository is a starting point: a plain Kotlin project with a small example model, tests, and rules for the agent. The article [Agentic Simulation Development](https://www.kalasim.org/articles/2026-12-29-agentic-simulation-development/) explains the approach step by step.
+This repository is a starting point: a plain Kotlin project with a small example model, tests, an analysis with tables and charts, and rules for the agent. The article [Agentic Simulation Development](https://www.kalasim.org/articles/2026-12-29-agentic-simulation-development/) explains the approach step by step.
 
 ## What to do
 
 - [ ] **1. Get your own copy** and check that it works
 - [ ] **2. Describe your process** in the eight steps of [`REQUIREMENTS.md`](REQUIREMENTS.md). Claude can interview you.
 - [ ] **3. Build the model**: Claude studies the kalasim examples, and replaces the ATM example with your model
-- [ ] **4. Experiment**: compare options for your decision
+- [ ] **4. Experiment and analyze**: compare the options for your decision, with tables, charts and an Excel file
 - [ ] **5. Validate**: compare the model with your own data before you rely on it
 
 ### 1. Get your own copy
@@ -22,7 +22,7 @@ cd my-model
 git remote remove origin
 
 ./gradlew test   # all tests should pass
-./gradlew run    # simulates the ATM example
+./gradlew run    # simulates the ATM example, and writes tables and charts to results/
 ```
 
 On Windows, use `gradlew.bat`. Then open [Claude Code](https://claude.com/claude-code) in this directory. If you do not know what to do next, ask: *What is the next step?*
@@ -34,7 +34,7 @@ On Windows, use `gradlew.bat`. Then open [Claude Code](https://claude.com/claude
 | Step | Question |
 | --- | --- |
 | 1. Purpose | What do you want to decide? |
-| 2. Process | What happens, from start to end? |
+| 2. Process | What happens, from start to end? Begin simple, and add detail in four levels. |
 | 3. Entities | Who or what moves through the process? |
 | 4. Resources | What do they have to wait for? |
 | 5. Decision variables | What can you change? |
@@ -70,20 +70,58 @@ step 8 into a test, and run all tests. Finally, list your assumptions, and
 the mistakes that the tests would not reveal.
 ```
 
-### 4. Experiment
+### 4. Experiment and analyze
+
+First, compare the options, and get the results as tables:
 
 ```text
 Compare the options for our decision variables, and report the objective for
-each of them. Use several seeds, and tell me how certain the result is.
-Which obvious option is missing?
+each of them. Use the same 20 seeds for each option, and tell me how certain
+the result is. Which obvious option is missing?
+
+Export the results with Kotlin DataFrame: one row per option, one row per
+run, and one row per entity. Write CSV files, and one Excel workbook with a
+sheet per table.
 ```
+
+Then ask for charts:
+
+```text
+Create charts with kandy that answer these questions:
+- Which option meets our target, and how much do the runs differ?
+- Who is worse off than the average suggests?
+- Where is the bottleneck, and when does it build up?
+
+Look at each chart before you show it to me. Tell me in one sentence what it
+shows, and what surprised you.
+```
+
+Finally, question the result:
+
+```text
+Which of our estimated numbers has the largest influence on the result?
+Vary each of them by 20% in both directions, show the effect in a chart, and
+tell me from which value on you would recommend a different option.
+```
+
+The ATM example shows the pattern. `./gradlew run` creates these files in `results/`:
+
+| File | Content |
+| --- | --- |
+| `results.xlsx` | All tables below, with one sheet each |
+| `summary.csv` | One row per number of ATMs, with a confidence interval |
+| `runs.csv` | One row per simulation run |
+| `visits.csv` | One row per customer |
+| `wait_by_option.png` | Which option meets the target? |
+| `long_waits.png` | How many customers wait for a long time? |
+| `queue.png` | How does the queue develop? |
 
 ### 5. Validate
 
 ```text
 Here is an export of our recorded data: <file>. Use the older part to
 estimate the inputs of the model. Then predict the most recent part, and
-show me where the model is wrong.
+show me where the model is wrong. Plot the prediction next to the data.
 ```
 
 ## What is in here
@@ -93,8 +131,11 @@ show me where the model is wrong.
 | `REQUIREMENTS.md` | Your process in eight steps. **Start here.** |
 | `CLAUDE.md` | Rules for the agent |
 | `src/main/kotlin/simulation/AtmQueue.kt` | The example: customers queue for an ATM |
-| `src/main/kotlin/simulation/Main.kt` | Runs the example, and compares one to three ATMs |
+| `src/main/kotlin/simulation/Analysis.kt` | Compares one to three ATMs, and exports tables with [Kotlin DataFrame](https://kotlin.github.io/dataframe/) |
+| `src/main/kotlin/simulation/Charts.kt` | Charts with [kandy](https://kotlin.github.io/kandy/) |
+| `src/main/kotlin/simulation/Main.kt` | Runs the example, and writes the results |
 | `src/test/kotlin/simulation/AtmQueueTest.kt` | The checks of step 8 as tests |
+| `src/test/kotlin/simulation/AnalysisTest.kt` | Checks of the tables, files and charts |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
 
 ## Learn more

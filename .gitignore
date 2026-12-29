@@ -6,3 +6,6 @@ build/
 
 # Checkout of kalasim, for the agent to read
 reference/
+
+# Tables and charts, created by ./gradlew run
+results/

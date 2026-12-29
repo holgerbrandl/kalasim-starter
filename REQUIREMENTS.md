@@ -18,14 +18,27 @@ Name one decision, who makes it, and how often. A model that has to answer every
 
 ## 2. Process: what happens, from start to end?
 
-List the steps in the order in which they happen. Say where the process starts and ends, and what you leave out on purpose. Do not forget the exceptions, such as breaks, breakdowns or rework.
+List the steps in the order in which they happen. Say where the process starts and ends, and what you leave out on purpose.
+
+For each step, answer four questions: **who or what** does something, **with what**, **how long** does it take, and **what happens next**? If the next step is not always the same, say what it depends on, and how often each case happens.
+
+Begin with level 1, and add the next level only if your decision depends on it:
+
+| Level | Describe | Say, for example |
+| --- | --- | --- |
+| 1. One queue | The normal case, from start to end | "A customer waits for a free ATM, uses it, and leaves." |
+| 2. Variants | Different kinds, priorities and routes | "20% of the orders are urgent, and go first." |
+| 3. Several stages | Stages that depend on each other, shifts, breakdowns, rework | "If the shelf in front of packing is full, picking has to stop." |
+| 4. Rules | Decisions made while the process is running, and what is known at that time | "If more than 20 orders wait at noon, the team leader calls a second packer." |
+
+The [article](https://www.kalasim.org/articles/2026-12-29-agentic-simulation-development/#describe-a-process) describes the same workshop on all four levels.
 
 > **Example:**
 > 1. A customer arrives at the branch.
 > 2. The customer waits until an ATM is free, first come, first served.
 > 3. The customer withdraws money, and leaves.
 >
-> Left out: customers who give up waiting, and ATMs that run out of cash.
+> Left out: customers who give up waiting, and ATMs that run out of cash. This is level 1.
 
 **Your answer:** TODO
 
@@ -67,9 +80,16 @@ Give typical values, and how much they vary. Say where a number comes from: meas
 
 ## 7. Objective: what is a good result?
 
-Name one to three measures, and the target or the cost of each. If they conflict, say which one matters more.
+Name one to three measures, and the target or the cost of each. If they conflict, say which one matters more. Then say what you need to see to be convinced: which comparison, which table, which chart? Who gets the result, and in which format?
 
 > **Example:** Customers wait for less than 5 minutes on average, with as few ATMs as possible.
+>
+> To be convinced, the branch manager wants to see:
+> - the mean wait for each number of ATMs, compared with the target
+> - how many customers wait for a long time, because an average hides them
+> - how the queue develops over time
+>
+> The results are needed as an Excel file.
 
 **Your answer:** TODO
 

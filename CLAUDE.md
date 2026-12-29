@@ -10,7 +10,8 @@ Check the state of the project at the start of a session, and tell the user what
 | --- | --- |
 | Steps in `REQUIREMENTS.md` are still marked with `TODO` | Interview the user as described below. Do not write code yet. |
 | The requirements are complete, but `src/` still contains the ATM example | Study kalasim as described below, then build the model |
-| The model is built, and its tests pass | Compare options for the decision, or validate the model with recorded data |
+| The model is built, and its tests pass | Compare and analyze the options for the decision, as described in "Analysis" |
+| The options are compared | Validate the model with recorded data |
 
 `README.md` contains a prompt for each step. The approach is described in [Agentic Simulation Development](https://www.kalasim.org/articles/2026-12-29-agentic-simulation-development/).
 
@@ -20,6 +21,7 @@ The user knows the process, but not necessarily simulation or programming.
 
 - Go through the eight steps in their order, and ask one question at a time, in plain language. Refer to the user's process, and not to kalasim terms.
 - Write each answer into the file, and remove the example of that step. Ask back if an answer is vague, or contradicts an earlier one.
+- In step 2, begin with the normal case, and then go up the levels described there. For each step, ask who or what does something, with what, how long it takes, and what happens next. Stop at the lowest level that answers the question of step 1, and note what you leave out.
 - Ask in particular for what people tend to forget: exceptions, variation, priorities, breaks, and where the process ends.
 - If the user does not know a number, do not invent one. Add it to "Open questions", and suggest how to find out.
 - At the end, summarize the process in five sentences, and ask whether it is right.
@@ -61,7 +63,7 @@ Each step of `REQUIREMENTS.md` has its place in the code. The ATM example shows 
 | 4. Resources | `Resource`, or `State` for conditions | `atm` |
 | 5. Decision variables | Parameters in the config class, compared in `Main.kt` | `AtmConfig.atms` |
 | 6. Numbers | Defaults in the config class, and distributions | `timeBetweenCustomers`, `meanServiceTime` |
-| 7. Objective | Built-in metrics of kalasim, compared with the target | `meanWait` |
+| 7. Objective | Built-in metrics of kalasim, compared with the target | `meanWait`, and the tables and charts in `Analysis.kt` and `Charts.kt` |
 | 8. Checks | Tests | `AtmQueueTest` |
 
 - Add each assumption the user did not give you to the section "Assumptions".
@@ -69,7 +71,8 @@ Each step of `REQUIREMENTS.md` has its place in the code. The ATM example shows 
 
 ## Model
 
-- Build the smallest model that answers the question. The ATM queue in `src/` is an example. Follow its structure, and replace it, including its tests.
+- Build the smallest model that answers the question. If the process has a level of 2 or higher, start with level 1, test it, and add one level at a time. Keep the tests of the previous levels.
+- The ATM queue in `src/` is an example. Follow its structure, and replace it, including its tests.
 - Keep all decision variables and numbers in one config class, with defaults and units.
 - Describe the process of each actor as a `Component`.
 - Prefer the built-in metrics of kalasim, such as `resource.requesters.lengthOfStayStatistics`, to counters of your own.
@@ -84,9 +87,37 @@ Each step of `REQUIREMENTS.md` has its place in the code. The ATM example shows 
 - Ask yourself which mistake would *not* be noticed by the tests, and add a check for it.
 - Do not weaken or disable a test to make the build pass.
 
+## Analysis
+
+`Analysis.kt` and `Charts.kt` show the pattern: run each option with the same seeds, turn the records of kalasim into tables, then export and plot them. Replace them together with the model.
+
+Experiment:
+
+- Compare options with the same seeds, and use at least 20 runs. Report a 95% confidence interval, with Student's t for a small number of runs. If it is not clear which option is better, say so, or simulate more.
+- Look at more than the mean: high percentiles or the share of bad cases, utilization, and how queues develop over time. Explain *why* an option is better, and name the bottleneck.
+- Check how much the result depends on the numbers marked as estimated or unknown in step 6. Vary them, and say from which value on the decision would change.
+- Say so if the model starts empty but the process does not, and if entities that are not finished yet are missing in a table.
+
+Tables, with [Kotlin DataFrame](https://kotlin.github.io/dataframe/):
+
+- Describe each row with a small data class, and convert a list of them with `toDataFrame()`. Use one row per run, and one row per entity.
+- Take the data from what kalasim records: `resource.activities` for each completed use of a resource, `requesters.sizeTimeline` for queues, `claimedTimeline` for utilization. Avoid `occupancyTimeline` and `resource.timeline` for long runs, since they get very slow with many events.
+- Export to `results/`, as CSV for other tools and as one Excel workbook with a sheet per table. Say which units the columns have.
+- Always read CSV files with an explicit locale, such as `ParserOptions(locale = Locale.ENGLISH)`, and check a few values. Otherwise, a computer with German settings reads `7.09` as `7.09E15`, without an error.
+
+Charts, with [kandy](https://kotlin.github.io/kandy/):
+
+- One chart answers one question. Use the question as the title, name the axes with units, and show the target.
+- Show each run as a point instead of only the average, so that the user can see how much runs differ.
+- Use one color for one series, light to dark for ordered options, and never two y axes.
+- Look at each image after you have created it, and fix what is hard to read. Tell the user in one sentence what it shows.
+
+An error in the analysis is as bad as an error in the model. Test that the tables agree with the metrics of the model, as in `AnalysisTest`.
+
 ## Results
 
 - Run `./gradlew test` after each change (`gradlew.bat` on Windows), and report failures with their output.
 - Report only numbers from actual runs. Mention the seeds and the number of runs.
+- Start with the answer to the question of step 1, then the evidence, and refer to the files in `results/`.
 - Finish with your assumptions, open questions, and what could still be wrong.
 - Never commit or push without approval.

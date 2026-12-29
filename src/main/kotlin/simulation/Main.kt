@@ -1,7 +1,8 @@
 package simulation
 
+import org.jetbrains.kotlinx.dataframe.api.print
 import org.kalasim.enableComponentLogger
-import kotlin.time.Duration.Companion.days
+import java.io.File
 import kotlin.time.Duration.Companion.minutes
 
 fun main() {
@@ -9,9 +10,11 @@ fun main() {
     AtmQueue().apply { enableComponentLogger() }.run(30.minutes)
 
     println("\nHow many ATMs do we need, so that customers wait for less than 5 minutes?")
-    for (atms in 1..3) {
-        val simulation = AtmQueue(AtmConfig(atms = atms))
-        simulation.run(1000.days)
-        println("$atms ATM(s): customers wait for %.1f minutes on average".format(simulation.meanWait))
-    }
+    val experiment = Experiment()
+    experiment.summary.print()
+
+    val results = File("results")
+    experiment.export(results)
+    experiment.saveCharts(results)
+    println("Tables and charts: ${results.absolutePath}")
 }

@@ -26,7 +26,7 @@ class Customer(val atm: Resource, meanServiceTime: Duration) : Component() {
 }
 
 /** The model. The same seed always gives the same result. */
-class AtmQueue(config: AtmConfig = AtmConfig(), seed: Int = 42) : Environment(randomSeed = seed) {
+class AtmQueue(val config: AtmConfig = AtmConfig(), val seed: Int = 42) : Environment(randomSeed = seed) {
 
     // Resources (step 4)
     val atm = Resource("atm", capacity = config.atms)
